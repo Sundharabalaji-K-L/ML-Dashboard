@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="center-box">
+    <h2>Linear & Multi-Linear Regression</h2>
+    <form method="get" action="{{ url_for('linear_regression') }}">
+        <button type="submit">Run Regression</button>
+    </form>
+</div>
+
+{% if results %}
+<div class="result-box">
+    {% for res in results %}
+        <h3>Feature: {{ res.feature }}</h3>
+        <p><b>Mean Squared Error (MSE):</b> {{ res.mse }}</p>
+        <p><b>R² Score:</b> {{ res.r2 }}</p>
+
+        <h4>Actual vs Predicted</h4>
+        <img src="{{ url_for('static', filename='linear/' + res.actual_vs_pred) }}" width="600">
+
+        <h4>Residuals</h4>
+        <img src="{{ url_for('static', filename='linear/' + res.residuals) }}" width="600">
+
+        <h4>Prediction Error Distribution</h4>
+        <img src="{{ url_for('static', filename='linear/' + res.error_dist) }}" width="600">
+
+        <hr>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

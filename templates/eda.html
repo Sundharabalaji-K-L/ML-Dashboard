@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+
+{% block content %}
+<div class="center-box">
+    <h2>EDA Analysis</h2>
+    <form method="post">
+        <button name="action" value="head">df.head()</button>
+        <button name="action" value="info">df.info()</button>
+        <button name="action" value="describe">df.describe()</button>
+        <button name="action" value="isnull">df.isnull().sum()</button>
+        <button name="action" value="duplicated">df.duplicated().sum()</button>
+    </form>
+</div>
+
+<div class="result-box">
+    {% if result %}
+        {{ result|safe }}
+    {% endif %}
+</div>
+{% endblock %}

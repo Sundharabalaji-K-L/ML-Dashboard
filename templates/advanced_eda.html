@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="center-box">
+    <h2>Advanced EDA: Uni/Bi/Multivariate Analysis</h2>
+    <form method="post">
+        <label>Analysis Type:</label>
+        <select name="analysis_type" id="analysis_type" required>
+            <option value="">Select</option>
+            <option value="univariate">Univariate</option>
+            <option value="bivariate">Bivariate</option>
+            <option value="multivariate">Multivariate</option>
+        </select><br><br>
+
+        <label>Column 1:</label>
+        <select name="col1" id="col1" required>
+            {% for col in columns %}
+            <option value="{{col}}">{{col}}</option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>Column 2 (for Bivariate only):</label>
+        <select name="col2" id="col2">
+            <option value="">Select</option>
+            {% for col in columns %}
+            <option value="{{col}}">{{col}}</option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>Chart Type:</label>
+        <select name="chart_type" id="chart_type" required>
+            <option value="">Select</option>
+            <!-- Options updated dynamically by script -->
+        </select><br><br>
+
+        <button type="submit">Generate Plot</button>
+    </form>
+</div>
+
+<div class="result-box">
+    {% if plot_url %}
+        <img src="data:image/png;base64,{{ plot_url }}">
+    {% endif %}
+</div>
+
+<!-- DATATYPE-AWARE SCRIPT -->
+<script>
+const numCols = {{ num_cols|tojson }};
+const catCols = {{ cat_cols|tojson }};
+
+document.getElementById('analysis_type').addEventListener('change', updateChartOptions);
+document.getElementById('col1').addEventListener('change', updateChartOptions);
+document.getElementById('col2').addEventListener('change', updateChartOptions);
+
+function updateChartOptions() {
+    const analysis_type = document.getElementById('analysis_type').value;
+    const col1 = document.getElementById('col1').value;
+    const col2 = document.getElementById('col2').value;
+    
+    const chartSelect = document.getElementById('chart_type');
+    chartSelect.innerHTML = '<option value="">Select</option>';
+
+    if(analysis_type === "univariate") {
+        if(numCols.includes(col1)) {
+            chartSelect.innerHTML += '<option value="hist">Histogram</option>';
+            chartSelect.innerHTML += '<option value="box">Boxplot</option>';
+        }
+        if(catCols.includes(col1)) {
+            chartSelect.innerHTML += '<option value="count">Countplot</option>';
+        }
+    }
+    else if(analysis_type === "bivariate") {
+        if(col2 === "") return; // require second column
+        if(numCols.includes(col1) && numCols.includes(col2)) {
+            chartSelect.innerHTML += '<option value="scatter">Scatter</option>';
+            chartSelect.innerHTML += '<option value="reg">Regression Plot</option>';
+        }
+        else if(catCols.includes(col1) && numCols.includes(col2)) {
+            chartSelect.innerHTML += '<option value="box">Boxplot</option>';
+        }
+        else if(catCols.includes(col1) && catCols.includes(col2)) {
+            chartSelect.innerHTML += '<option value="count">Countplot</option>';
+        }
+    }
+    else if(analysis_type === "multivariate") {
+        chartSelect.innerHTML += '<option value="corr">Correlation Heatmap</option>';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="center-box">
+    <h2>Decision Tree Models</h2>
+    <form method="get" action="{{ url_for('decision_tree') }}">
+        <button type="submit">Run Decision Tree</button>
+    </form>
+</div>
+
+{% if results %}
+<div class="result-box">
+    {% for res in results %}
+        <h3>{{ res.model }} - Hyperparameters: {{ res.params }}</h3>
+        <p><b>Accuracy:</b> {{ res.accuracy }}</p>
+        <p><b>Precision:</b> {{ res.precision }}</p>
+        <p><b>Recall:</b> {{ res.recall }}</p>
+        <p><b>F1-score:</b> {{ res.f1 }}</p>
+        <p><b>ROC-AUC:</b> {{ res.roc_auc }}</p>
+
+        <h4>Confusion Matrix</h4>
+        <table border="1" cellpadding="5" cellspacing="0">
+            {% for row in res.confusion_matrix %}
+            <tr>
+                {% for val in row %}
+                <td>{{ val }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h4>ROC Curve</h4>
+        <img src="{{ url_for('static', filename='roc/' + res.roc_curve) }}" alt="ROC Curve" width="400">
+
+        <h4>Decision Tree</h4>
+        <img src="{{ url_for('static', filename='trees/' + res.tree_plot) }}" alt="Decision Tree" width="800">
+
+        <hr>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

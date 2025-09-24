@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="center-box">
+    <h2>Support Vector Machine Workflow</h2>
+    <form method="post" action="/svm">
+        <label>Select Step:</label>
+        <select name="step" id="step" required>
+            <option value="">-- Choose Step --</option>
+            <option value="baseline">Baseline Model</option>
+            <option value="balanced">Class Weight Balanced</option>
+            <option value="tuning">Hyperparameter Tuning</option>
+            <option value="threshold">Best Threshold (0.4025)</option>
+            <option value="smote">SMOTE + Extended Tuning</option>
+            <option value="decision_boundary">Decision Boundary (2 features)</option>
+            <option value="pca">PCA-SVM</option>
+        </select><br><br>
+
+        <button type="submit">Run</button>
+    </form>
+</div>
+
+<div class="result-box">
+    {% if message %}
+        <div class="alert alert-info">{{ message }}</div>
+    {% endif %}
+
+    {% if result_confusion %}
+        <h3>Confusion Matrix</h3>
+        {{ result_confusion|safe }}
+    {% endif %}
+
+    {% if result_classification %}
+        <h3>Classification Report</h3>
+        {{ result_classification|safe }}
+    {% endif %}
+
+    {% if plot_url %}
+        <h3>Plot</h3>
+        <img src="data:image/png;base64,{{ plot_url }}">
+    {% endif %}
+
+    {% if extra_plot_url %}
+        <h3>Additional Plot</h3>
+        <img src="data:image/png;base64,{{ extra_plot_url }}">
+    {% endif %}
+</div>
+
+<!-- SCRIPT: Show description of each step -->
+<script>
+const stepDescriptions = {
+    "baseline": "Train baseline SVM (RBF kernel, C=1, gamma=scale).",
+    "balanced": "Retrain SVM with class_weight='balanced' to improve recall for minority class.",
+    "tuning": "Run GridSearchCV with small parameter grid to find best hyperparameters.",
+    "threshold": "Search Precision/Recall/F1 vs Threshold and evaluate at threshold=0.4025.",
+    "smote": "Apply SMOTE + extended GridSearchCV for best balanced model.",
+    "decision_boundary": "Train SVM on two features (tenure, MonthlyCharges) and plot decision boundary.",
+    "pca": "Apply PCA (2D), train SVM, evaluate, and show PCA-based decision boundary."
+};
+
+document.getElementById("step").addEventListener("change", function() {
+    const selected = this.value;
+    if (selected && stepDescriptions[selected]) {
+        alert(stepDescriptions[selected]);
+    }
+});
+</script>
+{% endblock %}

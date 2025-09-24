@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="center-box">
+    <h2>XGBoost Evaluation</h2>
+    <form method="get" action="{{ url_for('xgboost') }}">
+        <button type="submit">Run XGBoost</button>
+    </form>
+</div>
+
+{% if results %}
+<div class="result-box">
+    {% for res in results %}
+        <h3>{{ res.title }}</h3>
+        {% if res.threshold %}
+            <p><b>Best Threshold:</b> {{ res.threshold }}</p>
+        {% endif %}
+        <p><b>Accuracy:</b> {{ res.accuracy }}</p>
+        <p><b>Precision:</b> {{ res.precision }}</p>
+        <p><b>Recall:</b> {{ res.recall }}</p>
+        <p><b>F1-score:</b> {{ res.f1 }}</p>
+        <p><b>ROC-AUC:</b> {{ res.roc_auc }}</p>
+
+        <h4>Confusion Matrix</h4>
+        <table border="1" cellpadding="5" cellspacing="0">
+            {% for row in res.confusion_matrix %}
+                <tr>
+                    {% for col in row %}
+                        <td>{{ col }}</td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </table>
+
+        <h4>ROC Curve</h4>
+        <img src="{{ url_for('static', filename='xgb/' + res.roc_curve) }}" width="600">
+        <hr>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
